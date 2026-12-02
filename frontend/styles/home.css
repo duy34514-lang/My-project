@@ -1,0 +1,700 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #e3e7ee;
+  color: #0f172a;
+  display: grid;
+  grid-template-columns: 272px 1fr;
+  grid-template-rows: 64px 1fr;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ==================== 1. GÓC LOGO & TOP HEADER ==================== */
+.brand-cell {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+}
+
+/* Logo khối lập phương 3D */
+.cube-logo {
+  width: 36px;
+  height: 40px;
+  position: relative;
+}
+
+.cube-logo span {
+  position: absolute;
+  inset: 0;
+}
+
+.cube-logo .face-top {
+  background: #fb923c;
+  clip-path: polygon(50% 3%, 95% 26%, 50% 48%, 5% 26%);
+}
+
+.cube-logo .face-left {
+  background: #ea580c;
+  clip-path: polygon(5% 31%, 47% 53%, 47% 97%, 5% 74%);
+}
+
+.cube-logo .face-right {
+  background: #1e293b;
+  clip-path: polygon(53% 53%, 95% 31%, 95% 74%, 53% 97%);
+}
+
+.top-navbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  gap: 20px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: #475569;
+  font-size: 20px;
+}
+
+.icon-btn:hover {
+  background: #f1f5f9;
+}
+
+/* Thanh tìm kiếm */
+.search-box {
+  flex: 1;
+  max-width: 500px;
+  height: 40px;
+  background: #eff1f5;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+}
+
+.search-box .bi-search {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #1e293b;
+  text-align: center;
+  padding-right: 18px;
+}
+
+.search-box input::placeholder {
+  color: #64748b;
+}
+
+/* Cụm hành động góc phải trên */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.notify-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+  background: #e11d48;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+}
+
+.notify-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-user-wrap {
+  position: relative;
+  cursor: pointer;
+}
+
+/* ==================== AVATAR CHUNG ==================== */
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+}
+
+.avatar.sm {
+  width: 36px;
+  height: 36px;
+}
+
+.avatar.lg {
+  width: 54px;
+  height: 54px;
+}
+
+.avatar::before {
+  content: "";
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36%;
+  height: 36%;
+  background: #f1c27d;
+  border-radius: 50%;
+  box-shadow: 0 -4px 0 1px #1e293b;
+}
+
+.avatar::after {
+  content: "";
+  position: absolute;
+  bottom: -8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76%;
+  height: 44%;
+  background: var(--shirt, #1e3a5f);
+  border-radius: 50% 50% 0 0;
+}
+
+.avatar.shirt-white {
+  background: #d6d3d1;
+  --shirt: #f8fafc;
+}
+.avatar.shirt-orange {
+  background: #d9f99d;
+  --shirt: #c2410c;
+}
+.avatar.shirt-dark {
+  background: #cbd5e1;
+  --shirt: #334155;
+}
+.avatar.shirt-blue {
+  background: #bae6fd;
+  --shirt: #0284c7;
+}
+
+/* ==================== 2. CỘT SIDEBAR TRÁI ==================== */
+.sidebar {
+  background: #0b1929;
+  color: #e2e8f0;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.profile-card {
+  background: #132438;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-info h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 5px;
+}
+
+.role-tag {
+  display: inline-block;
+  background: #2b3d52;
+  color: #cbd5e1;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 14.5px;
+  transition: background 0.15s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.s-ico {
+  font-size: 19px;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.s-ico.orange {
+  color: #f97316;
+}
+.s-ico.blue {
+  color: #3b82f6;
+}
+.s-ico.green {
+  color: #22c55e;
+}
+
+.invite-badges {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invite-dot {
+  width: 9px;
+  height: 9px;
+  background: #e11d48;
+  border-radius: 50%;
+}
+
+.invite-count {
+  width: 24px;
+  height: 24px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==================== 3. KHU VỰC NỘI DUNG CHÍNH ==================== */
+.main-workspace {
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Khung Đăng tin tuyển việc làm */
+.composer-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.plus-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.4px solid #64748b;
+  background: transparent;
+  color: #475569;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.plus-circle-btn:hover {
+  background: #f1f5f9;
+}
+
+.composer-trigger {
+  flex: 1;
+  height: 42px;
+  border-radius: 999px;
+  border: 1.2px solid #64748b;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.composer-trigger:hover {
+  background: #f8fafc;
+}
+
+.composer-media {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.media-btn {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 21px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.media-btn:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* Lưới 2 cột: Feed bài đăng + Trò chuyện nhanh */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 22px;
+  align-items: start;
+}
+
+.job-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Card bài đăng tuyển dụng */
+.job-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.job-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.author-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.author-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.badge-employer {
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.author-sub {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.job-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.job-details {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.job-details li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  color: #334155;
+}
+
+.job-details li .bi {
+  color: #64748b;
+  font-size: 16px;
+  width: 18px;
+  text-align: center;
+}
+
+/* Hàng nút hành động trên Card */
+.job-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.react-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.react {
+  background: transparent;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 19px;
+  transition: color 0.15s, background 0.15s, transform 0.12s;
+}
+
+.react:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.react:focus-visible {
+  outline: 2px solid #94a3b8;
+}
+
+.react.btn-heart.liked {
+  color: #e11d48;
+}
+
+.react.btn-heart.liked:hover {
+  background: #ffe4e6;
+}
+
+.react.btn-heart:active {
+  transform: scale(1.2);
+}
+
+.job-actions-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-apply {
+  background: #f26716;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.btn-apply:hover {
+  background: #dc560b;
+}
+
+.btn-apply.applied {
+  background: #475569;
+}
+
+.btn-save {
+  background: #ffffff;
+  color: #165682;
+  border: 1.5px solid #165682;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s;
+}
+
+.btn-save:hover,
+.btn-save.saved {
+  background: #e0f2fe;
+}
+
+.btn-call {
+  background: #1f8b44;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s;
+}
+
+.btn-call:hover {
+  background: #187036;
+}
+
+/* ==================== 4. KHUNG TRÒ CHUYỆN NHANH ==================== */
+.quick-chat {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 18px 0 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.chat-header {
+  padding: 0 16px 14px;
+}
+
+.chat-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 3px;
+}
+
+.chat-header p {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 16px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.chat-item:hover {
+  background: #eff6ff;
+}
+
+.chat-item.active {
+  background: #e0f2fe;
+  border-left-color: #0284c7;
+}
+
+.avatar-status {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.online-dot {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  background: #16a34a;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+}
+
+.chat-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.chat-preview {
+  font-size: 12.5px;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 960px) {
+  body {
+    grid-template-columns: 1fr;
+  }
+  .brand-cell,
+  .sidebar {
+    display: none;
+  }
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}

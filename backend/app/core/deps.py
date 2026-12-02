@@ -30,7 +30,7 @@ def require_role(allowed_roles: list[str]):
     def role_checker(current_user: User = Depends(get_current_user)) -> User:
         if current_user.role not in allowed_roles:
             raise HTTPException(
-                status_code=status.HTTP_303_SEE_OTHER,
+                status_code=status.HTTP_403_FORBIDDEN,
                 detail="bạn không có quyền truy cập chức năng"
             )
         return current_user

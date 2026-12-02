@@ -1,9 +1,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-from app.core.config import Settings
+from app.core.config import setting
 
 engine = create_engine(
-    Settings.DATABASE_URL,
+    setting.DATABASE_URL,
     pool_pre_ping=True
 )
 

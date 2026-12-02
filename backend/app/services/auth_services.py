@@ -19,7 +19,7 @@ def register_user(db: Session, user_in: UserCreat):
 
 def authenticate_user(db: Session, email: str, password: str) -> str:
     user = user_repo.get_by_email(db, email)
-    if not user or not verify_password(password=password, hashed_password=user.hash_passwork):
+    if not user or not verify_password(password=password, hashed_password=user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="sai tên đăng nhập hoặc mật khẩu"
@@ -30,4 +30,4 @@ def authenticate_user(db: Session, email: str, password: str) -> str:
             detail="tài khoản đã bị khóa"
         )
 
-    return creat_access_token(data={"sub": user.username, "role": user.role})
+    return creat_access_token(data={"sub": user.email, "role": user.role})

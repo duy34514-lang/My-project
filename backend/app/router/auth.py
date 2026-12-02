@@ -28,4 +28,4 @@ def get_me(current_user: User = Depends(get_current_user)):
 
 @router.get("/employer-only")
 def employer_area(user: User = Depends(require_role(["employer", "admin"]))):
-    return {"messagee" f'khu vực dành cho người thuê việc: {user.email}'}
+    return {"messagee": f'khu vực dành cho người thuê việc: {user.email}'}
