@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.database.session import get_db
-from app.schemas.user import UserCreat, UserLogin, UserResponse, Token
+from app.schemas.user import UserCreat, UserLogin, UserResponse, Token, GoogleLoginRequest
 from app.services import auth_services
 from app.core.deps import get_current_user, require_role
 from app.models.user import User
@@ -19,6 +19,11 @@ def login(credentials: UserLogin, db: Session = Depends(get_db)):
     token = auth_services.authenticate_user(
         db, credentials.email, credentials.password)
     return {"access_token": token, "token_type": "bearer"}
+
+
+@router.post("/google")
+def google_login(body: GoogleLoginRequest, db: Session = Depends(get_db)):
+    return auth_services.login_with_google(db, credential=body.credential)
 
 
 @router.get("/me", response_model=UserResponse)

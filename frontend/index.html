@@ -9,8 +9,19 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
     <link rel="stylesheet" href="./styles/login.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>
+    <!-- Cấu hình Google Identity dùng chung cho cả Đăng nhập & Đăng ký -->
+    <div
+      id="g_id_onload"
+      data-client_id="508230785671-964o8cmgl6772gkrt4a1d4j518ahts5d.apps.googleusercontent.com"
+      data-context="signin"
+      data-ux_mode="popup"
+      data-callback="handleGoogleResponse"
+      data-auto_prompt="false"
+    ></div>
+
     <!-- Container login -->
     <div class="login">
       <!-- Mockup Đăng Nhập (hiển thị mặc định) -->
@@ -59,18 +70,22 @@
           </div>
 
           <div class="social-login">
-            <button type="button" class="social-btn google" aria-label="Google">
+            <div class="social-btn google" role="button" aria-label="Google">
               <i class="bi bi-google"></i>
-            </button>
+              <div
+                class="g_id_signin"
+                data-type="icon"
+                data-shape="circle"
+                data-size="large"
+              ></div>
+            </div>
+
             <button
               type="button"
               class="social-btn facebook"
               aria-label="Facebook"
             >
               <i class="bi bi-facebook"></i>
-            </button>
-            <button type="button" class="social-btn apple" aria-label="Apple">
-              <i class="bi bi-apple"></i>
             </button>
           </div>
 
@@ -157,18 +172,22 @@
           </div>
 
           <div class="social-login">
-            <button type="button" class="social-btn google" aria-label="Google">
+            <div class="social-btn google" role="button" aria-label="Google">
               <i class="bi bi-google"></i>
-            </button>
+              <div
+                class="g_id_signin"
+                data-type="icon"
+                data-shape="circle"
+                data-size="large"
+              ></div>
+            </div>
+
             <button
               type="button"
               class="social-btn facebook"
               aria-label="Facebook"
             >
               <i class="bi bi-facebook"></i>
-            </button>
-            <button type="button" class="social-btn apple" aria-label="Apple">
-              <i class="bi bi-apple"></i>
             </button>
           </div>
 

@@ -7,6 +7,10 @@ class UserCreat(BaseModel):
     password: str
 
 
+class GoogleLoginRequest(BaseModel):
+    credential: str
+
+
 class UserLogin(BaseModel):
     email: str
     password: str

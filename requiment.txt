@@ -1,0 +1,1 @@
+pip install fastapi uvicorn sqlalchemy pymysql cryptography pydantic-settings bcrypt pyjwt google-auth requests

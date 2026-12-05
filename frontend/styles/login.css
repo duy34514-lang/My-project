@@ -245,6 +245,8 @@ body {
 }
 
 .social-btn {
+  position: relative;
+  overflow: hidden;
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -257,6 +259,16 @@ body {
   cursor: pointer;
   font-size: 17px;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+/* Lồng nút iframe của Google khớp chồng lên ô tròn có sẵn */
+.social-btn.google .g_id_signin {
+  position: absolute;
+  inset: 0;
+  opacity: 0.01;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .social-btn:hover {
@@ -272,11 +284,6 @@ body {
 .social-btn.facebook:hover {
   color: #1877f2;
   border-color: #bfdbfe;
-}
-
-.social-btn.apple:hover {
-  color: #0f172a;
-  border-color: #cbd5e1;
 }
 
 /* Chuyển đổi giữa Đăng nhập / Đăng ký */
