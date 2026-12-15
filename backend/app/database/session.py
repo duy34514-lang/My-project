@@ -1,10 +1,20 @@
+from datetime import datetime, timezone
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
-from app.core.config import setting
+from sqlalchemy.orm import declarative_base, sessionmaker
+from app.core.config import settings
+
+
+def utc_now() -> datetime:
+    """Return naive UTC datetime consistent with MySQL DATETIME columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
 
 engine = create_engine(
-    setting.DATABASE_URL,
-    pool_pre_ping=True
+    settings.DATABASE_URL,
+    pool_pre_ping=True,
+    pool_size=20,
+    max_overflow=20,
+    pool_recycle=1800,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

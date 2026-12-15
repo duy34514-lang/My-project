@@ -1,7 +1,6 @@
-# Sau này có thêm model mới (vd: job, chat) thì import thêm ở đây
-from app.models import user
+import app.models  # noqa: F401 - register all SQLAlchemy models for Alembic
 from app.database.session import Base
-from app.core.config import setting
+from app.core.config import settings
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
@@ -25,7 +24,7 @@ if config.config_file_name is not None:
 
 config.set_main_option(
     "sqlalchemy.url",
-    setting.DATABASE_URL.replace("%", "%%"),
+    settings.DATABASE_URL.replace("%", "%%"),
 )
 target_metadata = Base.metadata
 

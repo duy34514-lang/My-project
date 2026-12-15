@@ -2,35 +2,52 @@ import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import TopNavbar from "./TopNavbar.jsx";
 import Sidebar from "./Sidebar.jsx";
+import MobileBottomNav from "./MobileBottomNav.jsx";
+import NotificationToasts from "./NotificationToasts.jsx";
+import { useAuth } from "../context/auth-context.js";
+import { ChatProvider } from "../context/ChatContext.jsx";
+import { useChat } from "../context/chat-context.js";
 import "../styles/home.css";
 
-const CURRENT_USER = {
-  name: "Trần Văn An",
-  role: "Người tìm việc",
-};
-
-export default function MainLayout() {
+function MainShell() {
   const [keyword, setKeyword] = useState("");
+  const [hideMobileNav, setHideMobileNav] = useState(false);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const { unreadMessages, adminBadgeCount } = useChat();
 
-  const handleLogout = () => {
-    localStorage.removeItem("access_token");
+  const handleLogout = async () => {
+    await logout();
     navigate("/login", { replace: true });
   };
 
   return (
     <div className="app-shell">
       <TopNavbar
+        user={user}
         keyword={keyword}
         onKeywordChange={setKeyword}
         onLogout={handleLogout}
+        unreadChatCount={unreadMessages}
+        adminBadgeCount={adminBadgeCount}
       />
 
-      <Sidebar user={CURRENT_USER} />
+      <Sidebar user={user} />
 
       <main className="main-workspace">
-        <Outlet context={{ keyword }} />
+        <Outlet context={{ keyword, setHideMobileNav }} />
       </main>
+
+      <NotificationToasts />
+      <MobileBottomNav user={user} hidden={hideMobileNav} />
     </div>
+  );
+}
+
+export default function MainLayout() {
+  return (
+    <ChatProvider>
+      <MainShell />
+    </ChatProvider>
   );
 }

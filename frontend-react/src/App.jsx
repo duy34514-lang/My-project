@@ -4,25 +4,61 @@ import LoginPage from "./pages/LoginPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
+import SavedPage from "./pages/SavedPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
+import PublicProfilePage from "./pages/PublicProfilePage.jsx";
+import InvitesPage from "./pages/InvitesPage.jsx";
+import AppliedJobsPage from "./pages/AppliedJobsPage.jsx";
+import WalletPage from "./pages/WalletPage.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
+import { useAuth } from "./context/auth-context.js";
 
-function RequireAuth({ children }) {
-  const token = localStorage.getItem("access_token");
-  return token ? children : <Navigate to="/login" replace />;
+function AuthLoadingScreen() {
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "#64748b",
+        fontSize: "14px",
+      }}
+    >
+      Đang kiểm tra phiên đăng nhập...
+    </div>
+  );
 }
 
-function PlaceholderSection({ title }) {
-  return (
-    <section className="job-card">
-      <h2 className="job-title">{title}</h2>
-      <p className="author-sub">Nội dung đang được cập nhật.</p>
-    </section>
-  );
+function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthLoadingScreen />;
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+function PublicOnlyRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthLoadingScreen />;
+  return user ? <Navigate to="/" replace /> : children;
+}
+
+function RequireAdmin({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthLoadingScreen />;
+  return user?.role === "admin" ? children : <Navigate to="/" replace />;
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/login"
+        element={
+          <PublicOnlyRoute>
+            <LoginPage />
+          </PublicOnlyRoute>
+        }
+      />
 
       {/* Các trang bên trong dùng chung khung MainLayout */}
       <Route
@@ -35,23 +71,21 @@ export default function App() {
       >
         <Route index element={<HomePage />} />
         <Route path="chat" element={<ChatPage />} />
+        <Route path="saved" element={<SavedPage />} />
+        <Route path="wallet" element={<WalletPage />} />
         <Route
-          path="saved"
-          element={<PlaceholderSection title="Tin tuyển dụng đã lưu" />}
+          path="admin"
+          element={
+            <RequireAdmin>
+              <AdminPage />
+            </RequireAdmin>
+          }
         />
-        <Route
-          path="wallet"
-          element={<PlaceholderSection title="Ví tiền / Thanh toán" />}
-        />
-        <Route
-          path="applied"
-          element={<PlaceholderSection title="Công việc đang ứng tuyển" />}
-        />
+        <Route path="applied" element={<AppliedJobsPage />} />
         <Route path="history" element={<HistoryPage />} />
-        <Route
-          path="invites"
-          element={<PlaceholderSection title="Lời mời làm việc" />}
-        />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="users/:userId" element={<PublicProfilePage />} />
+        <Route path="invites" element={<InvitesPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
