@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api.js";
 import NotificationBell from "./NotificationBell.jsx";
+import QuickSearchBox from "./QuickSearchBox.jsx";
 
 export default function TopNavbar({
   user,
@@ -94,17 +95,11 @@ export default function TopNavbar({
           <i className="bi bi-house-door"></i>
         </NavLink>
 
-        <div className="search-box">
-          <i className="bi bi-search"></i>
-          <input
-            ref={searchInputRef}
-            type="search"
-            placeholder="Tìm kiếm nhanh"
-            aria-label="Tìm kiếm nhanh"
-            value={keyword}
-            onChange={(e) => onKeywordChange(e.target.value)}
-          />
-        </div>
+        <QuickSearchBox
+          keyword={keyword}
+          onKeywordChange={onKeywordChange}
+          searchInputRef={searchInputRef}
+        />
 
         <div className="navbar-actions">
           <NavLink to="/chat" className="icon-btn" aria-label="Tin nhắn">

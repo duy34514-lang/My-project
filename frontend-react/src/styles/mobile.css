@@ -296,6 +296,11 @@
     gap: 6px;
   }
 
+  .qs-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
   .search-box input {
     text-align: left;
     padding-right: 0;

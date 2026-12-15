@@ -12,6 +12,15 @@ import { apiFetch, parseApiError } from "../lib/api.js";
 
 const AVATAR_STYLES = ["shirt-white", "shirt-blue", "shirt-orange", "shirt-dark"];
 
+function normalizeSearchText(str) {
+  return String(str || "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "d")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 function enrichPost(post) {
   return {
     ...post,
@@ -216,21 +225,21 @@ export default function HomePage() {
     setJobs((prev) => prev.filter((j) => j.id !== postId));
   };
 
-  const query = keyword.trim().toLowerCase();
+  const query = normalizeSearchText(keyword.trim());
   const filteredJobs = query
     ? jobs.filter((job) =>
-        [
-          job.title,
-          job.author?.username,
-          job.work_address,
-          job.content,
-          job.note,
-          job.wage_amount,
-        ]
-          .filter((v) => v !== null && v !== undefined)
-          .join(" ")
-          .toLowerCase()
-          .includes(query),
+        normalizeSearchText(
+          [
+            job.title,
+            job.author?.username,
+            job.work_address,
+            job.content,
+            job.note,
+            job.wage_amount,
+          ]
+            .filter((v) => v !== null && v !== undefined)
+            .join(" ")
+        ).includes(query),
       )
     : jobs;
 

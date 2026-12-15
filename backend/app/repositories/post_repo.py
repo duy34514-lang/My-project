@@ -5,9 +5,18 @@ from app.models.job import JobHistory, JobRequest
 from app.models.post import Comment, Post, PostReaction, SavedPost
 from app.models.user import User, UserDetail
 from app.schemas.post import PostCreate, PostUpdate
+from app.services.search_query import build_post_search_text
+from app.services.search_services import invalidate_search_cache
+
+
+def _get_author_username(db: Session, user_id: int) -> str | None:
+    row = db.query(User.username).filter(User.id == user_id).first()
+    return row[0] if row else None
 
 
 def create_post(db: Session, *, user_id: int, post_in: PostCreate) -> Post:
+    author_name = _get_author_username(db, user_id)
+    effective_urgent_bonus = post_in.urgent_bonus if post_in.is_urgent else 0
     post = Post(
         user_id=user_id,
         post_type=post_in.post_type,
@@ -28,10 +37,27 @@ def create_post(db: Session, *, user_id: int, post_in: PostCreate) -> Post:
         start_time=post_in.start_time,
         end_time=post_in.end_time,
         note=post_in.note,
+        search_text=build_post_search_text(
+            title=post_in.title,
+            content=post_in.content,
+            work_address=post_in.work_address,
+            note=post_in.note,
+            author_name=author_name,
+            post_type=post_in.post_type,
+            is_urgent=post_in.is_urgent,
+            is_guaranteed=post_in.is_guaranteed,
+            wage_amount=post_in.wage_amount,
+        ),
     )
+    if post_in.post_type == "seeking":
+        post.is_guaranteed = False
+        post.urgent_bonus = 0
+    elif effective_urgent_bonus != post_in.urgent_bonus:
+        post.urgent_bonus = effective_urgent_bonus
     db.add(post)
     db.commit()
     db.refresh(post)
+    invalidate_search_cache()
     return post
 
 
@@ -250,11 +276,13 @@ def toggle_saved_post(db: Session, *, post_id: int, user_id: int) -> bool | None
     if existing:
         db.delete(existing)
         db.commit()
+        invalidate_search_cache()
         return False
 
     try:
         db.add(SavedPost(user_id=user_id, post_id=post_id))
         db.commit()
+        invalidate_search_cache()
         return True
     except IntegrityError:
         db.rollback()
@@ -375,6 +403,7 @@ def soft_delete_comment(
     post.comment_count = func.greatest(Post.comment_count - removed_count, 0)
     db.commit()
     db.refresh(post)
+    invalidate_search_cache()
     return post.comment_count
 
 
@@ -411,8 +440,22 @@ def update_post(
         post.is_guaranteed = post_in.is_guaranteed
         post.urgent_bonus = post_in.urgent_bonus if post_in.is_urgent else 0
 
+    author_name = _get_author_username(db, post.user_id)
+    post.search_text = build_post_search_text(
+        title=post.title,
+        content=post.content,
+        work_address=post.work_address,
+        note=post.note,
+        author_name=author_name,
+        post_type=post.post_type,
+        is_urgent=bool(post.is_urgent),
+        is_guaranteed=bool(post.is_guaranteed),
+        wage_amount=post.wage_amount,
+    )
+
     db.commit()
     db.refresh(post)
+    invalidate_search_cache()
     return post
 
 
@@ -437,3 +480,4 @@ def soft_delete_post(db: Session, *, post_id: int, user_id: int) -> None:
     post.is_deleted = True
     post.status = "closed"
     db.commit()
+    invalidate_search_cache()

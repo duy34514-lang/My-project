@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiFetch, parseApiError } from "../lib/api.js";
 import "../styles/wallet.css";
 
@@ -109,6 +109,7 @@ function MockQrCodeSvg({ seedText }) {
 }
 
 export default function WalletPage() {
+  const [searchParams] = useSearchParams();
   const [wallet, setWallet] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -118,7 +119,19 @@ export default function WalletPage() {
   const [category, setCategory] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [monthFilter, setMonthFilter] = useState("");
-  const [searchCode, setSearchCode] = useState("");
+  const [searchCode, setSearchCode] = useState(() => searchParams.get("q") || "");
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    if (qParam == null) return undefined;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) setSearchCode(qParam);
+    });
+    return () => {
+      active = false;
+    };
+  }, [searchParams]);
 
   // Deposit Modal
   const [depositOpen, setDepositOpen] = useState(false);

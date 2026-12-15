@@ -1,3 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
 .venv/
-.env
-page-demo
+venv/
+backend/.env
+
+# Node / React
+node_modules/
+frontend-react/dist/
+frontend-react/.env
+frontend-react/.env.local
+
+# File rác & dữ liệu test cục bộ
+~$*
+*.bkp
+backend/uploads/

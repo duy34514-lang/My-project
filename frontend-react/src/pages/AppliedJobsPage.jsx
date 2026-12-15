@@ -272,12 +272,11 @@ const SCOPE_BY_TAB = {
 
 export default function AppliedJobsPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user: currentUser } = useAuth();
 
   const rawTab = searchParams.get("tab");
-  const initialTab = SCOPE_BY_TAB[rawTab] ? rawTab : "working";
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const activeTab = SCOPE_BY_TAB[rawTab] ? rawTab : "working";
   const [items, setItems] = useState([]);
   const [summary, setSummary] = useState({
     active_working_count: 0,
@@ -354,7 +353,7 @@ export default function AppliedJobsPage() {
     if (nextTab === activeTab) return;
     setLoading(true);
     setBanner(null);
-    setActiveTab(nextTab);
+    setSearchParams({ tab: nextTab }, { replace: true });
   };
 
   const handleMarkMoving = async (item) => {
@@ -449,7 +448,7 @@ export default function AppliedJobsPage() {
     }
 
     if (kind === "checkin" && activeTab === "upcoming") {
-      setActiveTab("working");
+      setSearchParams({ tab: "working" }, { replace: true });
       setLoading(true);
     } else {
       const refreshed = await loadTab(activeTab);

@@ -9,6 +9,7 @@ from app.router import (
     job_requests,
     notifications,
     posts,
+    search,
     uploads,
     users,
     wallet,
@@ -38,3 +39,4 @@ app.include_router(chat.router)
 app.include_router(wallet.router)
 app.include_router(notifications.router)
 app.include_router(admin.router)
+app.include_router(search.router)
