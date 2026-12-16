@@ -37,6 +37,12 @@ def upgrade() -> None:
         )
     ).fetchall()
 
+    inspector = sa.inspect(conn)
+    existing_cols = [col["name"] for col in inspector.get_columns("posts")]
+    if "search_text" not in existing_cols:
+        op.add_column("posts", sa.Column(
+            "search_text", sa.Text(), nullable=True))
+
     for row in rows:
         search_val = build_post_search_text(
             title=row.title,
@@ -54,14 +60,24 @@ def upgrade() -> None:
             {"st": search_val, "pid": row.id},
         )
 
-    op.execute(
-        sa.text(
-            "ALTER TABLE posts ADD FULLTEXT INDEX ft_posts_search_text (search_text) WITH PARSER ngram"
+    db_version = str(conn.execute(
+        sa.text("SELECT VERSION()")).scalar() or "").lower()
+    existing_indexes = [idx["name"] for idx in inspector.get_indexes("posts")]
+    if "tidb" not in db_version and "ft_posts_search_text" not in existing_indexes:
+        op.execute(
+            sa.text(
+                "ALTER TABLE posts ADD FULLTEXT INDEX ft_posts_search_text (search_text) WITH PARSER ngram"
+            )
         )
-    )
 
 
 def downgrade() -> None:
     """Drop FULLTEXT ngram index and search_text column."""
-    op.execute(sa.text("ALTER TABLE posts DROP INDEX ft_posts_search_text"))
-    op.drop_column("posts", "search_text")
+    conn = op.get_bind()
+    inspector = sa.inspect(conn)
+    existing_indexes = [idx["name"] for idx in inspector.get_indexes("posts")]
+    if "ft_posts_search_text" in existing_indexes:
+        op.execute(sa.text("ALTER TABLE posts DROP INDEX ft_posts_search_text"))
+    existing_cols = [col["name"] for col in inspector.get_columns("posts")]
+    if "search_text" in existing_cols:
+        op.drop_column("posts", "search_text")

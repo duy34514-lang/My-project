@@ -17,16 +17,55 @@ def _as_utc(dt: datetime) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
-def _build_post_match_filter(parsed: ParsedSearchQuery):
+_HAS_POST_FULLTEXT_INDEX: bool | None = None
+
+
+def _has_post_fulltext_index(db: Session) -> bool:
+    global _HAS_POST_FULLTEXT_INDEX
+    if _HAS_POST_FULLTEXT_INDEX is None:
+        try:
+            version = str(db.execute(
+                text("SELECT VERSION()")).scalar() or "").lower()
+            if "tidb" in version:
+                _HAS_POST_FULLTEXT_INDEX = False
+            else:
+                cnt = db.execute(
+                    text(
+                        "SELECT COUNT(*) FROM information_schema.STATISTICS "
+                        "WHERE TABLE_SCHEMA = DATABASE() "
+                        "AND TABLE_NAME = 'posts' "
+                        "AND INDEX_NAME = 'ft_posts_search_text'"
+                    )
+                ).scalar()
+                _HAS_POST_FULLTEXT_INDEX = bool(cnt and int(cnt) > 0)
+        except Exception:
+            _HAS_POST_FULLTEXT_INDEX = False
+    return _HAS_POST_FULLTEXT_INDEX
+
+
+def _build_post_match_filter(db: Session, parsed: ParsedSearchQuery):
     conditions = []
-    if parsed.ft_boolean_query and len(parsed.normalized) >= 2:
+    if (
+        parsed.ft_boolean_query
+        and len(parsed.normalized) >= 2
+        and _has_post_fulltext_index(db)
+    ):
         conditions.append(
             text("MATCH(posts.search_text) AGAINST (:ft_q IN BOOLEAN MODE)").bindparams(
                 ft_q=parsed.ft_boolean_query
             )
         )
     elif parsed.normalized:
-        conditions.append(Post.search_text.like(f"%{parsed.normalized}%"))
+        tokens = [t for t in parsed.normalized.split() if len(t) >= 2][:8]
+        if len(tokens) > 1:
+            conditions.append(
+                or_(
+                    Post.search_text.like(f"%{parsed.normalized}%"),
+                    *[Post.search_text.like(f"%{tok}%") for tok in tokens],
+                )
+            )
+        else:
+            conditions.append(Post.search_text.like(f"%{parsed.normalized}%"))
 
     if parsed.amount_targets:
         conditions.append(Post.wage_amount.in_(parsed.amount_targets))
@@ -61,7 +100,7 @@ def _serialize_post_item(
 def search_posts(
     db: Session, *, parsed: ParsedSearchQuery, limit: int = 4
 ) -> dict:
-    match_cond = _build_post_match_filter(parsed)
+    match_cond = _build_post_match_filter(db, parsed)
     if match_cond is None:
         return {"items": [], "total": 0, "has_more": False}
 
@@ -105,7 +144,7 @@ def search_posts(
 def search_saved_posts(
     db: Session, *, user_id: int, parsed: ParsedSearchQuery, limit: int = 4
 ) -> dict:
-    match_cond = _build_post_match_filter(parsed)
+    match_cond = _build_post_match_filter(db, parsed)
     if match_cond is None:
         return {"items": [], "total": 0, "has_more": False}
 
@@ -130,7 +169,8 @@ def search_saved_posts(
         hay = post.search_text or normalize_vi(
             f"{post.title} {post.content or ''} {post.work_address or ''} {author_name or ''}"
         )
-        extra = 8.0 if (parsed.amount_targets and post.wage_amount in parsed.amount_targets) else 0.0
+        extra = 8.0 if (
+            parsed.amount_targets and post.wage_amount in parsed.amount_targets) else 0.0
         sc = score_text_match(hay, parsed, extra_boost=extra)
         if sc <= 0:
             continue
@@ -168,14 +208,16 @@ def search_active_jobs(
     worker_u = aliased(User)
 
     rows = (
-        db.query(JobRequest, Post, hirer_u.username, worker_u.username, JobHistory)
+        db.query(JobRequest, Post, hirer_u.username,
+                 worker_u.username, JobHistory)
         .join(Post, JobRequest.post_id == Post.id)
         .join(hirer_u, JobRequest.hirer_id == hirer_u.id)
         .join(worker_u, JobRequest.worker_id == worker_u.id)
         .outerjoin(JobHistory, JobHistory.job_request_id == JobRequest.id)
         .filter(
             Post.is_deleted.is_(False),
-            or_(JobRequest.worker_id == user_id, JobRequest.hirer_id == user_id),
+            or_(JobRequest.worker_id == user_id,
+                JobRequest.hirer_id == user_id),
             JobRequest.status.in_(("accepted", "moving", "standby")),
             or_(JobHistory.id.is_(None), JobHistory.status == "working"),
         )
@@ -365,7 +407,8 @@ def search_chat_boxes(
         .all()
     )
 
-    candidate_boxes: list[tuple[float, datetime, ChatBox, int, str, str | None, str | None]] = []
+    candidate_boxes: list[tuple[float, datetime,
+                                ChatBox, int, str, str | None, str | None]] = []
     for (
         box,
         u1_id,
@@ -396,7 +439,8 @@ def search_chat_boxes(
         if sc <= 0:
             continue
         candidate_boxes.append(
-            (sc, _as_utc(box.updated_at), box, int(peer_id), peer_name, peer_avatar, post_title)
+            (sc, _as_utc(box.updated_at), box, int(
+                peer_id), peer_name, peer_avatar, post_title)
         )
 
     candidate_boxes.sort(key=lambda x: (x[0], x[1]), reverse=True)
