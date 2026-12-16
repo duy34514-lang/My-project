@@ -304,8 +304,20 @@ export function ChatProvider({ children }) {
       }
 
       setWsStatus(retryAttemptRef.current > 0 ? "reconnecting" : "connecting");
+      let authErrorHandled = false;
       const ws = new WebSocket(buildChatWsUrl(token));
       wsRef.current = ws;
+
+      const recoverAuthAndReconnect = async () => {
+        const refreshed = await refreshSession();
+        if (cancelled) return;
+        if (!refreshed?.access_token) {
+          setWsStatus("offline");
+          return;
+        }
+        retryAttemptRef.current = 0;
+        scheduleReconnect(300);
+      };
 
       ws.onopen = () => {
         if (cancelled) {
@@ -339,6 +351,13 @@ export function ChatProvider({ children }) {
           return;
         }
         if (!data || typeof data !== "object") return;
+
+        if (data.type === "auth_error") {
+          authErrorHandled = true;
+          ws.close();
+          recoverAuthAndReconnect();
+          return;
+        }
 
         if (data.type === "new_message") {
           if (data.box) {
@@ -426,17 +445,10 @@ export function ChatProvider({ children }) {
         if (wsRef.current === ws) {
           wsRef.current = null;
         }
-        if (cancelled) return;
+        if (cancelled || authErrorHandled) return;
 
         if (closeEvent.code === 4401) {
-          const refreshed = await refreshSession();
-          if (cancelled) return;
-          if (!refreshed?.access_token) {
-            setWsStatus("offline");
-            return;
-          }
-          retryAttemptRef.current = 0;
-          scheduleReconnect(300);
+          recoverAuthAndReconnect();
           return;
         }
 

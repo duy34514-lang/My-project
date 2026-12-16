@@ -29,6 +29,7 @@ def _set_refresh_cookie(response: Response, raw_refresh_token: str) -> None:
         httponly=True,
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
+        domain=settings.COOKIE_DOMAIN,
         path=REFRESH_COOKIE_PATH,
         max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
     )
@@ -40,6 +41,7 @@ def _clear_refresh_cookie(response: Response) -> None:
         httponly=True,
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
+        domain=settings.COOKIE_DOMAIN,
         path=REFRESH_COOKIE_PATH,
     )
 

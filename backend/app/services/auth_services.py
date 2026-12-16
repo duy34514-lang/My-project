@@ -1,5 +1,5 @@
-from datetime import timedelta, timezone
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import logging
 from fastapi import HTTPException, status
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
@@ -19,6 +19,7 @@ from app.models.user import User
 from app.repositories import token_repo, user_repo
 from app.schemas.user import UserCreate
 
+logger = logging.getLogger(__name__)
 _google_request = google_requests.Request()
 
 
@@ -90,8 +91,10 @@ def login_with_google(db: Session, credential: str) -> tuple[str, str, User]:
             credential,
             _google_request,
             settings.LOGIN_GOOGLE,
+            clock_skew_in_seconds=10,
         )
-    except ValueError:
+    except ValueError as exc:
+        logger.warning("Google token verification failed: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token Google không hợp lệ hoặc đã hết hạn",

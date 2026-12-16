@@ -40,3 +40,13 @@ app.include_router(wallet.router)
 app.include_router(notifications.router)
 app.include_router(admin.router)
 app.include_router(search.router)
+
+
+@app.get("/")
+def root_health():
+    return {"status": "ok", "service": "casual-job-api"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok", "service": "casual-job-api"}

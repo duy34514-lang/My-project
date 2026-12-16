@@ -151,6 +151,9 @@ async def chat_websocket(websocket: WebSocket):
     token = websocket.query_params.get("token")
     user = _authenticate_ws_user(token)
     if user is None:
+        await websocket.send_json(
+            {"type": "auth_error", "code": 4401, "detail": "Unauthorized"}
+        )
         await websocket.close(code=4401, reason="Unauthorized")
         return
 
@@ -201,6 +204,9 @@ async def chat_websocket(websocket: WebSocket):
                 try:
                     current = user_repo.get_by_id(db, user_id)
                     if not current or not current.is_active:
+                        await websocket.send_json(
+                            {"type": "auth_error", "code": 4401, "detail": "Unauthorized"}
+                        )
                         await websocket.close(code=4401, reason="Unauthorized")
                         return
                     peer_id, updated_count = chat_services.mark_read(

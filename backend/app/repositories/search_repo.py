@@ -56,16 +56,27 @@ def _build_post_match_filter(db: Session, parsed: ParsedSearchQuery):
             )
         )
     elif parsed.normalized:
-        tokens = [t for t in parsed.normalized.split() if len(t) >= 2][:8]
-        if len(tokens) > 1:
+        like_terms: list[str] = []
+        seen_terms: set[str] = set()
+        candidates = [
+            parsed.normalized,
+            *[t for t in parsed.tokens if len(t) >= 2],
+            *parsed.expanded_terms,
+        ]
+        for term in candidates:
+            clean = term.strip()
+            if clean and clean not in seen_terms:
+                seen_terms.add(clean)
+                like_terms.append(clean)
+                if len(like_terms) >= 12:
+                    break
+
+        if len(like_terms) > 1:
             conditions.append(
-                or_(
-                    Post.search_text.like(f"%{parsed.normalized}%"),
-                    *[Post.search_text.like(f"%{tok}%") for tok in tokens],
-                )
+                or_(*[Post.search_text.like(f"%{term}%") for term in like_terms])
             )
-        else:
-            conditions.append(Post.search_text.like(f"%{parsed.normalized}%"))
+        elif like_terms:
+            conditions.append(Post.search_text.like(f"%{like_terms[0]}%"))
 
     if parsed.amount_targets:
         conditions.append(Post.wage_amount.in_(parsed.amount_targets))
