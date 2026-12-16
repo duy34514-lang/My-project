@@ -1,4 +1,5 @@
 from datetime import timedelta, timezone
+from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
@@ -275,7 +276,8 @@ def change_user_password(
             )
 
     locked_user.hashed_password = hash_password(new_password)
-    keep_hash = hash_refresh_token(raw_refresh_token) if raw_refresh_token else None
+    keep_hash = hash_refresh_token(
+        raw_refresh_token) if raw_refresh_token else None
     revoked = token_repo.revoke_other_for_user(
         db, locked_user.id, keep_token_hash=keep_hash, commit=False
     )
