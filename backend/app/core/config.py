@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
     COOKIE_DOMAIN: str | None = None
     PAYMENT_MODE: Literal["mock", "payos"] = "mock"
+    STORAGE_MODE: Literal["local", "cloudinary"] = "local"
+    CLOUDINARY_CLOUD_NAME: str | None = None
+    CLOUDINARY_API_KEY: str | None = None
+    CLOUDINARY_API_SECRET: str | None = None
+    CLOUDINARY_FOLDER: str = "casual-job"
 
     @field_validator("LOGIN_GOOGLE", mode="before")
     @classmethod
@@ -31,6 +36,22 @@ class Settings(BaseSettings):
     def sanitize_cookie_domain(cls, value: Any) -> Any:
         if isinstance(value, str):
             cleaned = value.strip().strip('"').strip("'").strip()
+            return cleaned or None
+        return value
+
+    @field_validator(
+        "CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
+        "CLOUDINARY_FOLDER",
+        mode="before",
+    )
+    @classmethod
+    def sanitize_cloudinary_fields(cls, value: Any, info) -> Any:
+        if isinstance(value, str):
+            cleaned = value.strip().strip('"').strip("'").strip()
+            if info.field_name == "CLOUDINARY_FOLDER":
+                return cleaned.strip("/") or "casual-job"
             return cleaned or None
         return value
 

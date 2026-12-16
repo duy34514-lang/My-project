@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { apiFetch, apiUrl, parseApiError } from "../lib/api.js";
+import { mediaUrl, apiFetch, parseApiError } from "../lib/api.js";
 import "../styles/create-post-modal.css";
 
 const MAX_FILES = 5;
@@ -30,7 +30,15 @@ function loadPostDraft() {
   }
 }
 
-const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"]);
+const ALLOWED_IMAGE_MIMES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+]);
 
 const PIN_ICON = L.divIcon({
   className: "pm-pin-marker",
@@ -68,7 +76,7 @@ function buildExistingMediaItems(imageUrls) {
       existingPath: path,
       displayName: name,
       mediaType: isVideo ? "video" : "image",
-      previewUrl: apiUrl(`/uploads/${path}`),
+      previewUrl: mediaUrl(path),
       sizeLabel: "Đã tải lên",
     };
   });
@@ -85,11 +93,19 @@ function validateAndBuildMedia(incomingFiles, currentCount) {
     }
 
     const ext = getFileExt(file.name || "");
-    const isImage = IMAGE_EXTS.has(ext) || file.type.startsWith("image/");
-    const isVideo = ext === ".mp4" || file.type === "video/mp4";
+    const mime = String(file.type || "").toLowerCase();
+    const isHeic =
+      ext === ".heic" ||
+      ext === ".heif" ||
+      mime === "image/heic" ||
+      mime === "image/heif";
+    const isImage = IMAGE_EXTS.has(ext) || ALLOWED_IMAGE_MIMES.has(mime);
+    const isVideo = ext === ".mp4" || mime === "video/mp4";
 
     if (!isImage && !isVideo) {
-      errors.push(`"${file.name}" không đúng định dạng (.jpg, .png, .webp, .mp4).`);
+      errors.push(
+        `"${file.name}" không đúng định dạng (.jpg, .png, .webp, .heic, .mp4).`,
+      );
       continue;
     }
 
@@ -106,6 +122,7 @@ function validateAndBuildMedia(incomingFiles, currentCount) {
     accepted.push({
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       isExisting: false,
+      isHeic,
       file,
       displayName: file.name,
       mediaType: isVideo ? "video" : "image",
@@ -213,8 +230,10 @@ export default function CreatePostModal({
   const [errorMsg, setErrorMsg] = useState(initialMedia.errors[0] || "");
   const [submitting, setSubmitting] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [failedThumbIds, setFailedThumbIds] = useState({});
 
   const fileInputRef = useRef(null);
+  const errorBannerRef = useRef(null);
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
@@ -223,6 +242,12 @@ export default function CreatePostModal({
   const initialMapCenterRef = useRef(
     coords ? [coords.lat, coords.lng] : DEFAULT_CENTER,
   );
+
+  useEffect(() => {
+    if (errorMsg && errorBannerRef.current) {
+      errorBannerRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [errorMsg]);
 
   useEffect(() => {
     mediaItemsRef.current = mediaItems;
@@ -418,10 +443,26 @@ export default function CreatePostModal({
       if (newItems.length > 0) {
         const formData = new FormData();
         newItems.forEach((item) => formData.append("files", item.file));
-        const upRes = await apiFetch("/api/uploads/post-media", {
-          method: "POST",
-          body: formData,
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
+        let upRes;
+        try {
+          upRes = await apiFetch("/api/uploads/post-media", {
+            method: "POST",
+            body: formData,
+            signal: controller.signal,
+          });
+        } catch (uploadErr) {
+          if (uploadErr?.name === "AbortError") {
+            throw new Error(
+              "Tải ảnh/video quá lâu (hết 45 giây). Vui lòng thử ảnh nhẹ hơn hoặc kiểm tra mạng.",
+              { cause: uploadErr },
+            );
+          }
+          throw uploadErr;
+        } finally {
+          clearTimeout(timeoutId);
+        }
         if (!upRes.ok) {
           throw new Error(await parseApiError(upRes, "Tải tệp đính kèm thất bại"));
         }
@@ -585,7 +626,7 @@ export default function CreatePostModal({
               {user?.avatar_url && failedAvatarUrl !== user.avatar_url && (
                 <img
                   className="nav-avatar-img"
-                  src={apiUrl(`/uploads/${user.avatar_url}`)}
+                  src={mediaUrl(user.avatar_url)}
                   alt={user?.username || "Avatar"}
                   onError={() => setFailedAvatarUrl(user.avatar_url)}
                 />
@@ -631,7 +672,7 @@ export default function CreatePostModal({
           </div>
 
           {errorMsg && (
-            <div className="post-modal-alert" role="alert">
+            <div ref={errorBannerRef} className="post-modal-alert" role="alert">
               {errorMsg}
             </div>
           )}
@@ -917,8 +958,35 @@ export default function CreatePostModal({
                                 <i className="bi bi-play-fill"></i>
                               </div>
                             </>
+                          ) : failedThumbIds[item.id] ? (
+                            <div
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: "4px",
+                                background: "#f1f5f9",
+                                color: "#475569",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                                textAlign: "center",
+                                padding: "6px",
+                              }}
+                            >
+                              <i className="bi bi-file-earmark-image" style={{ fontSize: "20px", color: "#f97316" }}></i>
+                              <span>{item.isHeic ? "Ảnh iPhone (HEIC)" : "Ảnh đã chọn"}</span>
+                            </div>
                           ) : (
-                            <img src={item.previewUrl} alt={item.displayName} />
+                            <img
+                              src={item.previewUrl}
+                              alt={item.displayName}
+                              onError={() =>
+                                setFailedThumbIds((prev) => ({ ...prev, [item.id]: true }))
+                              }
+                            />
                           )}
                           <button
                             type="button"
@@ -981,7 +1049,7 @@ export default function CreatePostModal({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,video/mp4"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4"
                   multiple
                   hidden
                   onChange={(e) => {

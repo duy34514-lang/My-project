@@ -250,10 +250,43 @@ export default function ProfilePage() {
     setBanner(null);
   };
 
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const ALLOWED_AVATAR_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"]);
+const ALLOWED_AVATAR_MIMES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+]);
+
+function getAvatarExt(name) {
+  const idx = String(name || "").lastIndexOf(".");
+  return idx >= 0 ? String(name).slice(idx).toLowerCase() : "";
+}
+
   const handleAvatarSelected = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+
+    const ext = getAvatarExt(file.name);
+    const mime = String(file.type || "").toLowerCase();
+    if (!ALLOWED_AVATAR_EXTS.has(ext) && !ALLOWED_AVATAR_MIMES.has(mime)) {
+      setBanner({
+        type: "error",
+        text: "Ảnh đại diện chỉ chấp nhận .jpg, .png, .webp hoặc .heic (iPhone).",
+      });
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setBanner({
+        type: "error",
+        text: "Ảnh đại diện vượt quá giới hạn 5 MB.",
+      });
+      return;
+    }
 
     setUploadingAvatar(true);
     setBanner(null);
@@ -564,7 +597,7 @@ export default function ProfilePage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                 hidden
                 onChange={handleAvatarSelected}
               />

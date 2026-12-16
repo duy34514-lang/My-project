@@ -21,8 +21,20 @@ export function setUnauthorizedHandler(handler) {
 }
 
 export function apiUrl(path) {
-  const normalized = path.startsWith("/") ? path : `/${path}`;
+  const raw = String(path || "").trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (/^\/uploads\/https?:\/\//i.test(raw)) {
+    return raw.slice("/uploads/".length);
+  }
+  const normalized = raw.startsWith("/") ? raw : `/${raw}`;
   return `${API_BASE}${normalized}`;
+}
+
+export function mediaUrl(pathOrUrl) {
+  const raw = String(pathOrUrl || "").trim();
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return apiUrl(`/uploads/${raw}`);
 }
 
 export async function parseApiError(res, fallback = "Có lỗi xảy ra, vui lòng thử lại") {
